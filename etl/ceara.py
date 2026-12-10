@@ -233,20 +233,24 @@ def vencida(registro: dict | None, ano: int, mes: int, hoje: date) -> bool:
     return dias >= (7 if idade <= 3 else 45)
 
 
+PRIORITARIOS = {"2313401"}  # IBGE de Tianguá
+
+
 def planejar(estados: dict[str, dict], hoje: date) -> list[Tarefa]:
     """Lista ordenada do que fazer: primeiro o nunca consultado, depois o vencido.
 
     Dentro de cada grupo: órgão → balancete → empenhos → pagamentos; exercício atual antes do anterior;
     mês mais recente primeiro; e rodízio entre municípios (todos recebem o mês X antes de qualquer um
-    receber o mês X-1).
+    receber o mês X-1). Tianguá, a Câmara principal do portal, fura a fila do que nunca foi consultado.
     """
     pend = []
     for ordem_mun, (ibge, est) in enumerate(sorted(estados.items())):
         coleta = est.get("coleta", {})
+        vez = 0 if ibge in PRIORITARIOS else 1
         for idx_ano, ano in enumerate(exercicios(hoje)):
             orgao_reg = coleta.get("orgao", {}).get(str(ano))
             if vencida(orgao_reg, ano, 0, hoje):
-                pend.append(((orgao_reg is not None), 0, idx_ano, 0, ordem_mun, Tarefa(ibge, "orgao", ano, 0)))
+                pend.append(((orgao_reg is not None), vez, 0, idx_ano, 0, ordem_mun, Tarefa(ibge, "orgao", ano, 0)))
             orgao_ok = orgao_reg and orgao_reg.get("status") == "ok"
             if not orgao_ok:
                 continue  # sem o código do órgão não dá para consultar o resto
@@ -255,9 +259,9 @@ def planejar(estados: dict[str, dict], hoje: date) -> list[Tarefa]:
                     reg = coleta.get(metodo, {}).get(ym(ano, mes))
                     if vencida(reg, ano, mes, hoje):
                         pend.append(
-                            ((reg is not None), METODOS[metodo], idx_ano, -mes, ordem_mun, Tarefa(ibge, metodo, ano, mes))
+                            ((reg is not None), vez, METODOS[metodo], idx_ano, -mes, ordem_mun, Tarefa(ibge, metodo, ano, mes))
                         )
-    pend.sort(key=lambda t: t[:5])
+    pend.sort(key=lambda t: t[:6])
     return [t[-1] for t in pend]
 
 

@@ -35,8 +35,12 @@ jobs:
     outputs:
       only_check: ${{ steps.mode.outputs.only_check }}
     steps:
+      # Sempre a ponta atual do branch, não o commit que disparou a execução: execuções enfileiradas pelo
+      # `concurrency` continuam dos dados que a anterior acabou de salvar, em vez de recomeçar de dados velhos.
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
 
       - name: Modo de execução
         id: mode
@@ -86,11 +90,26 @@ jobs:
           git add web/public/data/ etl/cache/
           if git diff --staged --quiet; then
             echo "Sem mudanças nos dados."
-          else
-            git commit -m "dados: sincronização automática $(date -u +'%Y-%m-%d %H:%M UTC') [skip ci]"
-            git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
-            git push
+            exit 0
           fi
+          git commit -m "dados: sincronização automática $(date -u +'%Y-%m-%d %H:%M UTC') [skip ci]"
+          # Se o branch andou durante a coleta, reaplica este commit por cima. Este commit só contém arquivos
+          # gerados (dados e cache); num conflito neles vale a versão desta execução, a mais recente
+          # (`-X theirs` no rebase = o commit sendo reaplicado). Arquivos de código nunca entram aqui.
+          for tentativa in 1 2 3; do
+            git fetch origin "${GITHUB_REF_NAME}"
+            if ! git rebase --autostash -X theirs "origin/${GITHUB_REF_NAME}"; then
+              git rebase --abort || true
+              echo "::error::Não foi possível reaplicar os dados sobre origin/${GITHUB_REF_NAME}."
+              exit 1
+            fi
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              exit 0
+            fi
+            echo "Push recusado (o branch andou de novo); tentativa ${tentativa} de 3."
+            sleep $((tentativa * 15))
+          done
+          exit 1
 
       - name: Node 20
         if: steps.mode.outputs.only_check != 'true'

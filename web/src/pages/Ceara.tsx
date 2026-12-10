@@ -280,9 +280,13 @@ function Distribuicao({ linhas, mediana: med, periodo, ano }: { linhas: Linha[];
   const build = useCallback(
     (t: Tokens) => {
       const pos = (v: number) => Math.min(bins.length - 1, Math.floor(v / passo))
+      // os dois rótulos ficam no topo: cada um cresce para o lado oposto ao do outro, sem se sobrepor
+      const tiangua = destaque?.perCapita
+      const tianguaAEsquerda = tiangua != null && med != null && tiangua <= med
+      const lado = (esquerda: boolean) => ({ align: esquerda ? 'right' : 'left', padding: esquerda ? [0, 4, 0, 0] : [0, 0, 0, 4] })
       const marcas = [
-        ...(med != null ? [{ xAxis: pos(med), name: 'Mediana', lineStyle: { color: t.ink3, type: 'dashed', width: 2 }, label: { formatter: `mediana ${brl(med)}`, color: t.ink2 } }] : []),
-        ...(destaque?.perCapita != null ? [{ xAxis: pos(destaque.perCapita), name: 'Tianguá', lineStyle: { color: t.ink, type: 'solid', width: 2 }, label: { formatter: `Tianguá ${brl(destaque.perCapita)}`, color: t.ink, fontWeight: 600 } }] : []),
+        ...(med != null ? [{ xAxis: pos(med), name: 'Mediana', lineStyle: { color: t.ink3, type: 'dashed', width: 2 }, label: { formatter: `mediana ${brl(med)}`, color: t.ink2, ...lado(!tianguaAEsquerda && tiangua != null) } }] : []),
+        ...(tiangua != null ? [{ xAxis: pos(tiangua), name: 'Tianguá', lineStyle: { color: t.ink, type: 'solid', width: 2 }, label: { formatter: `Tianguá ${brl(tiangua)}`, color: t.ink, fontWeight: 600, ...lado(tianguaAEsquerda) } }] : []),
       ]
       return {
         ...baseOption(t),

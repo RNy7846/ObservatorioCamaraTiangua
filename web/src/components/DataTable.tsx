@@ -29,7 +29,7 @@ export function DataTable<T>({ data, columns, sortInicial, pageSize: tamanhoInic
   const { pageIndex, pageSize } = table.getState().pagination
   return (
     <Card>
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-surface-2 text-left text-xs text-ink-2">
             {table.getHeaderGroups().map((hg) => (

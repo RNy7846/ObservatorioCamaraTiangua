@@ -101,6 +101,10 @@ function Detalhe({ ibge, idx }: { ibge: string; idx: CeIndice }) {
           <CardContent className="py-4 text-sm sm:py-4">
             Tianguá tem o <strong>perfil completo</strong> do Observatório: vereadores, leis, presença e votos, com dados do portal da Câmara.{' '}
             <Link to="/" className="font-semibold text-accent hover:underline">Abrir o painel de Tianguá →</Link>
+            <p className="mt-2 text-ink-2">
+              Os valores podem diferir dos do painel: lá conta a data do pagamento no portal da Câmara; aqui, o mês de
+              referência em que a Câmara declarou a despesa ao TCE-CE (SIM). É a mesma base usada para todas as 184 Câmaras.
+            </p>
           </CardContent>
         </Card>
       )}

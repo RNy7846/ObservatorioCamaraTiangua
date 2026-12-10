@@ -186,7 +186,7 @@ Descoberta feita em 10/12/2026 com requisições reais (amostras em `tests/fixtu
 
 1. Primeiro o que nunca foi consultado, depois o que precisa ser rechecado.
 2. Ordem: órgão → balancete → empenhos → pagamentos; exercício atual antes do anterior; mês mais recente primeiro;
-   rodízio entre municípios (todas as Câmaras recebem o mês X antes de qualquer uma receber o X-1).
+   rodízio entre municípios (todas as Câmaras recebem o mês X antes de qualquer uma receber o X-1). Tianguá, a Câmara principal do portal, fura a fila do que nunca foi consultado; rechecagens seguem o rodízio normal.
 3. Rechecagem: mês recente (até 3 meses) com dados a cada 7 dias; mês recente ainda vazio a cada 3 dias (a Câmara pode
    não ter enviado); meses antigos a cada 45 dias; órgão a cada 90 dias.
 4. Até 3 consultas simultâneas, com início de cada requisição espaçado em ≥ 1 s (limite de 1 req/s). Cada resposta é

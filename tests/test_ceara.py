@@ -99,6 +99,19 @@ def test_fila_prioriza_balancete_recente_em_rodizio():
     assert len(fila) == 2 * 3 * (11 + 12)
 
 
+def test_fila_traz_tiangua_primeiro_mas_rechecagem_nao_fura_fila():
+    tiangua = "2313401"
+    fila = ceara.planejar({"2300101": _estado(), tiangua: _estado()}, HOJE)
+    n = 3 * (11 + 12)
+    assert {t.ibge for t in fila[:n]} == {tiangua}  # todo o nunca consultado de Tianguá vem antes
+    # já consultado e vencido: volta ao rodízio normal, atrás do que os outros nunca consultaram
+    feito = {"em": "2026-12-01T00:00:00+00:00", "status": "ok"}
+    coleta = {"balancete": {"202611": dict(feito)}}
+    fila = ceara.planejar({"2300101": _estado(), tiangua: _estado(coleta=coleta)}, HOJE)
+    chaves = [(t.ibge, t.metodo, t.chave) for t in fila]
+    assert chaves.index((tiangua, "balancete", "202611")) > chaves.index(("2300101", "pagamentos", "202501"))
+
+
 def test_fila_respeita_rechecagem():
     em = lambda d: f"2026-12-{d:02d}T00:00:00+00:00"  # noqa: E731
     coleta = {
