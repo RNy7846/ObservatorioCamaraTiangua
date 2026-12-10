@@ -151,7 +151,11 @@ Colunas: `Número`, `Licitação` (id interno), `Nº do processo administrativo`
 Consultada na API oficial `servicodados.ibge.gov.br` (agregados 4709 e 6579, localidade 2313401):
 Censo 2022 = **81.506**; estimativas: 2024 = 86.137, 2025 = 86.968, 2026 = 87.757. Constantes em `etl/config.py`.
 
-## 10. As 184 Câmaras do Ceará (API do TCE-CE) — `etl/ceara.py`
+## 10. As Câmaras da Serra da Ibiapaba (API do TCE-CE) — `etl/ceara.py`
+
+**Recorte:** os 9 municípios da Região de Planejamento Serra da Ibiapaba (Lei Complementar estadual nº 154/2015,
+IPECE): Carnaubal, Croatá, Guaraciaba do Norte, Ibiapina, Ipu, São Benedito, Tianguá, Ubajara e Viçosa do Ceará. A API
+e o ETL servem para qualquer um dos 184 municípios; o recorte é a constante `REGIAO_IBGE`.
 
 Descoberta feita em 10/12/2026 com requisições reais (amostras em `tests/fixtures/tce/`).
 
@@ -170,8 +174,8 @@ Descoberta feita em 10/12/2026 com requisições reais (amostras em `tests/fixtu
 - **Conferência:** em set/2026, a soma do balancete e a soma das notas de pagamento coincidem ao centavo em Abaiara
   (R$ 249.953,90), Tianguá (R$ 943.768,53) e Fortaleza (R$ 29.506.828,12).
 - **Latência:** de 2 a 18 s por resposta (picos de 46 s), com HTTP 500 ocasional que some na nova tentativa. A carga
-  completa (184 Câmaras × 2 exercícios × 3 métodos ≈ 12,7 mil consultas) não cabe numa execução do GitHub Actions, por
-  isso a coleta é uma fila incremental com orçamento de tempo (ver abaixo).
+  (9 Câmaras × 2 exercícios × 3 métodos ≈ 620 consultas) leva perto de uma hora, por isso a coleta é uma fila
+  incremental com orçamento de tempo (ver abaixo).
 - **LGPD:** a API devolve CPF completo de credores pessoa física, do ordenador da despesa (`cd_cpf_gestor`), do gestor
   do contrato e do pagador, além de endereço e telefone do credor. O ETL guarda apenas nome do credor e documento
   mascarado (`***.456.789-**`); CNPJ fica inteiro. Nas amostras de teste, CPFs foram trocados por números fictícios e
@@ -193,7 +197,7 @@ Descoberta feita em 10/12/2026 com requisições reais (amostras em `tests/fixtu
    gravada na hora no arquivo do município, então um cancelamento não perde o que foi baixado. Falha de rede nunca apaga
    dado anterior; 8 falhas seguidas encerram a execução guardando o progresso.
 5. Arquivos: `web/public/data/ce/municipios.json` (lista + população IBGE), `ce/m/<ibge>.json` (estado da coleta, dados
-   por mês e resumo) e `ce/index.json` (resumo das 184 para o comparativo).
+   por mês e resumo) e `ce/index.json` (resumo das 9 para o comparativo).
 
 ### Comparação justa entre Câmaras
 
@@ -202,3 +206,27 @@ ao menos 80% das Câmaras com dados no ano. O valor de cada uma é o **pago acum
 daquele mês; quem ainda não chegou ao corte fica fora do ranking. Custo por habitante usa a estimativa mais recente do
 IBGE (agregado 6579). As categorias seguem `etl/mappings.py`, só pelo elemento de despesa (o balancete não tem histórico
 para as regras de palavra-chave).
+
+## 11. Compras com preço fora do padrão (itens de nota fiscal) — `etl/precos.py`
+
+Descoberta feita em 10/12/2026 com requisições reais (amostra em `tests/fixtures/tce/itens_notas_fiscais_2026_amostra.json`).
+
+- **Fonte:** `itens_notas_fiscais.json?codigo_municipio&exercicio_orcamento=AAAA00&data_liquidacao=AAAAMMDD_AAAAMMDD`.
+  Cada item de cada nota fiscal que comprova uma despesa liquidada: descrição, unidade, quantidade, valor unitário e
+  total, com o número e a data do empenho (o que liga o item ao credor coletado na seção 10). O campo `codigo_ncm`
+  consta da documentação, mas veio vazio nas respostas de 2026.
+- **Volume:** o município inteiro num ano tem ~10 mil itens (5 MB); para alguns municípios a API responde HTTP 500 a
+  essa consulta, por isso a coleta é por **mês de liquidação** (~1 MB, 1–3 s). 9 municípios × 23 meses ≈ 207 consultas.
+- **Cache:** só itens de mercadoria (tipo `M`), compactados em `etl/cache/precos/<tce>_<AAAAMM>.json.gz`; serviços
+  (`S`: telefonia, locação, "MÊS") não têm preço comparável e ficam de fora. Mesma fila e regras de rechecagem da seção 10.
+- **Referência de preço:** o mesmo item — descrição normalizada (maiúsculas, sem acento, pontuação e palavras vazias;
+  números e códigos de modelo ficam) e mesma unidade — comprado por **outros órgãos** dos 9 municípios: outras Câmaras,
+  Prefeituras, fundos e secretarias, que compram os mesmos produtos em volume. As compras da própria Câmara ficam fora
+  da referência, para que compras repetidas a preço alto não puxem a mediana.
+- **Critério de sinalização (fixo):** preço unitário ≥ **2×** a mediana de pelo menos **3 notas fiscais** de outros
+  órgãos **e** diferença paga a mais ≥ **R$ 100** na nota. Ordenado pela diferença em reais.
+- **Maiores preços unitários:** os 15 itens mais caros de cada Câmara, com a referência quando existe. Cobre o item caro
+  sem compra comparável, que o critério acima não alcança.
+- **Limites:** descrição igual não garante produto igual (embalagem de 4 ou 12 rolos, marca, especificação); frete e
+  urgência também mudam preço. O site apresenta os casos como pontos para conferir, com as compras usadas na comparação,
+  nunca como irregularidade. Notas de serviço e despesas sem nota fiscal (folha, diárias) não entram.

@@ -15,9 +15,9 @@ on:
         type: boolean
         default: false
       ceara_minutos:
-        description: "Minutos de coleta das 184 Câmaras do Ceará nesta execução (API do TCE-CE)"
+        description: "Minutos de coleta das 9 Câmaras da Serra da Ibiapaba nesta execução (API do TCE-CE)"
         type: string
-        default: "200"
+        default: "60"
 
 permissions:
   contents: write
@@ -31,7 +31,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 330 # 6 h é o teto do GitHub; a coleta do Ceará para sozinha no orçamento abaixo
+    timeout-minutes: 150 # a coleta da Ibiapaba para sozinha no orçamento abaixo
     outputs:
       only_check: ${{ steps.mode.outputs.only_check }}
     steps:
@@ -67,16 +67,25 @@ jobs:
         if: steps.mode.outputs.only_check != 'true'
         run: python -m etl.run
 
-      # Coleta incremental das 184 Câmaras (TCE-CE). A carga completa leva alguns dias: cada execução continua de
-      # onde a anterior parou. Agendada: 200 min; manual: o valor informado; push de código: só 15 min.
+      # Coleta incremental das 9 Câmaras da Serra da Ibiapaba (TCE-CE). Cada execução continua de onde a anterior
+      # parou; a carga inicial (~620 consultas) cabe em uma ou duas execuções. Agendada: 60 min; manual: o valor
+      # informado; push de código: só 15 min.
       # Nunca derruba o pipeline: falhas ficam registradas em web/public/data/ce/index.json.
-      - name: Coletar Câmaras do Ceará (TCE-CE)
+      - name: Coletar Câmaras da Serra da Ibiapaba (TCE-CE)
         if: steps.mode.outputs.only_check != 'true'
         continue-on-error: true
-        timeout-minutes: 240
+        timeout-minutes: 75
         env:
-          CE_MINUTOS: ${{ github.event_name == 'schedule' && '200' || (github.event_name == 'workflow_dispatch' && inputs.ceara_minutos) || '15' }}
+          CE_MINUTOS: ${{ github.event_name == 'schedule' && '60' || (github.event_name == 'workflow_dispatch' && inputs.ceara_minutos) || '15' }}
         run: python -m etl.ceara --minutos "$CE_MINUTOS" --paralelo 3
+
+      # Itens das notas fiscais (descrição, quantidade, preço unitário) dos 9 municípios: compara o preço pago pelas
+      # Câmaras com o que outros órgãos da região pagaram pelo mesmo item. Depende do passo acima (órgãos e credores).
+      - name: Compras com preço fora do padrão (TCE-CE)
+        if: steps.mode.outputs.only_check != 'true'
+        continue-on-error: true
+        timeout-minutes: 40
+        run: python -m etl.precos --minutos 25
 
       - name: Testes (pytest)
         if: steps.mode.outputs.only_check != 'true'

@@ -49,6 +49,7 @@ export interface CeIndice {
   carga: { consultas_previstas: number; consultas_feitas: number }
   execucao: { inicio: string; fim?: string; consultas: number; falhas: number; interrompida_por: string | null }
   fontes: { tce: string; metodos: string[]; ibge: string }
+  regiao?: { nome: string; fonte: string } | null
   municipios: CeEntrada[]
 }
 
@@ -142,4 +143,61 @@ export const ROTULO_ELEMENTO: Record<string, string> = {
   '3.3.90.93': 'Indenizações e restituições',
   '4.4.90.51': 'Obras e instalações',
   '4.4.90.52': 'Equipamentos e material permanente',
+}
+
+// ---------------------------------------------------------------- compras com preço fora do padrão (ce/precos.json)
+export interface PrecoExemplo {
+  municipio: string
+  orgao: 'Câmara' | 'outro órgão'
+  data: string
+  descricao: string
+  unidade: string
+  valor_unitario: number // centavos
+}
+
+export interface PrecoReferencia {
+  mediana: number
+  minimo: number
+  maximo: number
+  notas: number
+  municipios: number
+  exemplos: PrecoExemplo[]
+}
+
+export interface PrecoItem {
+  data: string
+  descricao: string
+  unidade: string
+  quantidade: number
+  valor_unitario: number
+  total: number
+  nota_fiscal: string
+  empenho: string
+  data_empenho: string
+  credor: string | null
+  doc: string | null
+  referencia: PrecoReferencia | null
+  razao?: number
+  excesso?: number
+}
+
+export interface PrecoCamara {
+  ibge: string
+  tce: string
+  nome: string
+  slug: string
+  itens: number
+  itens_com_referencia: number
+  achados: PrecoItem[]
+  maiores_precos: PrecoItem[]
+}
+
+export interface CePrecos {
+  gerado_em: string
+  regiao: string
+  periodo: { de: string | null; ate: string | null }
+  criterio: { razao_minima: number; notas_minimas: number; excesso_minimo: number }
+  base: { itens_regiao: number; itens_camaras: number; municipios_com_dados: string[] }
+  fonte: string
+  camaras: Record<string, PrecoCamara>
 }

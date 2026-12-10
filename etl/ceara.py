@@ -1,8 +1,11 @@
-"""Câmaras Municipais do Ceará — execução orçamentária das 184 Câmaras pela API do TCE-CE (SIM).
+"""Câmaras Municipais da Serra da Ibiapaba (CE) — execução orçamentária das 9 Câmaras pela API do TCE-CE (SIM).
 
 Uso:  python -m etl.ceara --minutos 60            (coleta incremental com orçamento de tempo)
       python -m etl.ceara --so-indice              (só recalcula os resumos a partir do que já foi coletado)
-      python -m etl.ceara --municipios 169 002     (limita a municípios pelo código TCE)
+      python -m etl.ceara --municipios 169 172     (limita a municípios pelo código TCE)
+
+Recorte: os 9 municípios da Região de Planejamento Serra da Ibiapaba (Lei Complementar estadual nº 154/2015,
+IPECE). O código serve para qualquer município do Ceará: basta mudar ``REGIAO_IBGE``.
 
 Como funciona
 -------------
@@ -15,7 +18,7 @@ cada mês, consultamos três métodos:
 - ``notas_empenhos`` — cada empenho com o credor (nome e CPF/CNPJ).
 - ``notas_pagamentos`` — cada pagamento, ligado ao empenho; permite somar o que cada credor recebeu.
 
-A carga completa são ~13 mil consultas a uma API que leva de 2 a 7 s por resposta. Por isso a coleta é uma
+A carga completa são ~650 consultas a uma API que leva de 2 a 18 s por resposta. Por isso a coleta é uma
 **fila com prioridade e orçamento de tempo**: cada execução continua de onde a anterior parou, e o estado de
 cada consulta (quando foi feita e se veio vazia) fica gravado no próprio arquivo do município.
 
@@ -104,17 +107,18 @@ def _corrigir_barras(texto: str) -> str:
 
 def _rows(payload: bytes | str | dict) -> list[dict]:
     """Linhas de uma resposta do SIM. O TCE às vezes publica texto com barra invertida solta (ex.:
-    "Secretaria de Educacao \\ FME"), o que não é JSON válido: a barra é escapada e a leitura segue.
+    "Secretaria de Educacao \\ FME") ou quebra de linha/tabulação crua dentro de um texto, o que não é JSON
+    válido: a barra é escapada, os caracteres de controle são aceitos (``strict=False``) e a leitura segue.
     Se ainda assim não der para ler, vira FetchError (a consulta conta como falha e é refeita depois)."""
     if isinstance(payload, dict):
         d = payload
     else:
         texto = payload.decode("utf-8", "replace") if isinstance(payload, bytes) else payload
         try:
-            d = json.loads(texto)
+            d = json.loads(texto, strict=False)
         except json.JSONDecodeError:
             try:
-                d = json.loads(_corrigir_barras(texto))
+                d = json.loads(_corrigir_barras(texto), strict=False)
             except json.JSONDecodeError as exc:
                 raise FetchError(f"Resposta do TCE-CE não é JSON válido: {exc}") from exc
     return (d.get("rsp") or {}).get("_content") or []
@@ -234,6 +238,21 @@ def vencida(registro: dict | None, ano: int, mes: int, hoje: date) -> bool:
 
 
 PRIORITARIOS = {"2313401"}  # IBGE de Tianguá
+
+# Região de Planejamento Serra da Ibiapaba — Lei Complementar estadual nº 154/2015 (IPECE)
+REGIAO_NOME = "Serra da Ibiapaba"
+REGIAO_FONTE = "Região de Planejamento definida pela Lei Complementar estadual nº 154/2015 (IPECE)"
+REGIAO_IBGE = frozenset({
+    "2303402",  # Carnaubal
+    "2304236",  # Croatá
+    "2305001",  # Guaraciaba do Norte
+    "2305308",  # Ibiapina
+    "2305803",  # Ipu
+    "2312304",  # São Benedito
+    "2313401",  # Tianguá
+    "2313609",  # Ubajara
+    "2314102",  # Viçosa do Ceará
+})
 
 
 def planejar(estados: dict[str, dict], hoje: date) -> list[Tarefa]:
@@ -521,7 +540,8 @@ def corte_comum(entradas: list[dict], ano: int) -> int | None:
     return ultimos[int(len(ultimos) * 0.2)] if len(ultimos) >= 5 else ultimos[0]
 
 
-def montar_indice(municipios: list[dict], base: Path, hoje: date, execucao: dict, anterior: dict | None) -> dict:
+def montar_indice(municipios: list[dict], base: Path, hoje: date, execucao: dict, anterior: dict | None,
+                  regiao: dict | None = None) -> dict:
     entradas = []
     antigos = {e["ibge"]: e for e in (anterior or {}).get("municipios", [])}
     for m in municipios:
@@ -550,6 +570,7 @@ def montar_indice(municipios: list[dict], base: Path, hoje: date, execucao: dict
         "corte_comum": {str(a): corte_comum(entradas, a) for a in exercicios(hoje)},
         "carga": {"consultas_previstas": total, "consultas_feitas": em_dia},
         "execucao": execucao,
+        "regiao": regiao,
         "fontes": {
             "tce": "https://api.tce.ce.gov.br/index.php/doc",
             "metodos": [f"{TCE}/{x}.json" for x in ("municipios", "orgaos", "balancete_despesa_orcamentaria",
@@ -622,7 +643,9 @@ def coletar(client: PoliteClient, estados: dict[str, dict], base: Path, hoje: da
 
 
 def rodar(minutos: float, filtro: list[str] | None = None, so_indice: bool = False, base: Path | None = None,
-          hoje: date | None = None, client: PoliteClient | None = None, paralelo: int = 1) -> dict:
+          hoje: date | None = None, client: PoliteClient | None = None, paralelo: int = 1,
+          regiao: frozenset[str] | None = REGIAO_IBGE) -> dict:
+    """Coleta e recalcula o índice. ``regiao``: códigos IBGE do recorte (None = os 184 municípios)."""
     base = base or DIR
     hoje = hoje or date.today()
     inicio = time.monotonic()
@@ -642,6 +665,8 @@ def rodar(minutos: float, filtro: list[str] | None = None, so_indice: bool = Fal
         else:
             municipios = carregar_municipios(client, lista_salva or anteriores or None)
             write_json_atomic(base / "municipios.json", municipios)
+        if regiao:
+            municipios = [m for m in municipios if m["ibge"] in regiao]
         alvo = [m for m in municipios if not filtro or m["tce"] in filtro or m["ibge"] in filtro]
         estados = {m["ibge"]: carregar_estado(m, base) for m in alvo}
 
@@ -653,7 +678,8 @@ def rodar(minutos: float, filtro: list[str] | None = None, so_indice: bool = Fal
                 salvar_estado(est, base, hoje, forcar=False)
         execucao["fim"] = agora_iso()
         execucao["requisicoes_http"] = client.requests_made
-        indice = montar_indice(municipios, base, hoje, execucao, indice_ant)
+        recorte = {"nome": REGIAO_NOME, "fonte": REGIAO_FONTE} if regiao == REGIAO_IBGE else None
+        indice = montar_indice(municipios, base, hoje, execucao, indice_ant, recorte)
         write_json_atomic(base / "index.json", indice)
         log.info("Índice: %d/%d consultas da carga feitas; %d municípios", indice["carga"]["consultas_feitas"],
                  indice["carga"]["consultas_previstas"], len(indice["municipios"]))
@@ -664,7 +690,7 @@ def rodar(minutos: float, filtro: list[str] | None = None, so_indice: bool = Fal
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Câmaras do Ceará — coleta incremental na API do TCE-CE")
+    ap = argparse.ArgumentParser(description="Câmaras da Serra da Ibiapaba — coleta incremental na API do TCE-CE")
     ap.add_argument("--minutos", type=float, default=float(__import__("os").environ.get("OBS_CE_MINUTOS", "60")),
                     help="orçamento de tempo desta execução (padrão 60)")
     ap.add_argument("--municipios", nargs="*", help="códigos TCE ou IBGE para limitar a coleta")

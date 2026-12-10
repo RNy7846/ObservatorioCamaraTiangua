@@ -17,7 +17,7 @@ const NAV = [
   { to: '/vereadores', label: 'Raio-X dos Vereadores' },
   { to: '/plenario', label: 'Plenário (Sessões e Votos)' },
   { to: '/explorar', label: 'Explorador de Dados' },
-  { to: '/ceara', label: 'Ceará: 184 Câmaras' },
+  { to: '/ceara', label: 'Serra da Ibiapaba' },
 ]
 
 export default function App() {

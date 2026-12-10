@@ -10,6 +10,7 @@ import { Legend, LoadState, Stat } from '@/components/common'
 import { DataTable } from '@/components/DataTable'
 import { EChart, baseOption, type Tokens } from '@/components/charts/EChart'
 import { CATEGORIAS } from '@/sections/MoneySection'
+import { ComprasAtipicas } from '@/components/ComprasAtipicas'
 
 const TCE_API = 'https://api.tce.ce.gov.br/index.php/sim/1_0'
 const nMeses = (n: number) => `${n} ${n === 1 ? 'mês' : 'meses'}`
@@ -23,7 +24,7 @@ export function CamaraCearaPage() {
       {idx.data && !entrada ? (
         <Card>
           <CardContent className="py-6 text-sm">
-            Município não encontrado. <Link to="/ceara" className="text-accent hover:underline">Ver as 184 Câmaras</Link>
+            Município não encontrado. <Link to="/ceara" className="text-accent hover:underline">Ver as Câmaras da Serra da Ibiapaba</Link>
           </CardContent>
         </Card>
       ) : (
@@ -81,11 +82,11 @@ function Detalhe({ ibge, idx }: { ibge: string; idx: CeIndice }) {
     <div className="space-y-6">
       <div>
         <Link to="/ceara" className="inline-flex items-center gap-1 text-sm text-ink-2 hover:text-ink">
-          <ArrowLeft className="h-4 w-4" aria-hidden /> As 184 Câmaras do Ceará
+          <ArrowLeft className="h-4 w-4" aria-hidden /> Câmaras da Serra da Ibiapaba
         </Link>
         <div className="mt-2 flex flex-wrap items-end justify-between gap-3 border-t-2 border-ink pt-3">
           <div>
-            <p className="kicker">Câmara Municipal · Ceará</p>
+            <p className="kicker">Câmara Municipal · Serra da Ibiapaba</p>
             <h2 className="section-title mt-1 text-2xl sm:text-3xl">{entrada.nome}</h2>
             <p className="mt-1 text-sm text-ink-2">
               {entrada.populacao ? `${int(entrada.populacao)} habitantes (IBGE ${entrada.populacao_ano})` : 'População não informada'}
@@ -103,7 +104,7 @@ function Detalhe({ ibge, idx }: { ibge: string; idx: CeIndice }) {
             <Link to="/" className="font-semibold text-accent hover:underline">Abrir o painel de Tianguá →</Link>
             <p className="mt-2 text-ink-2">
               Os valores podem diferir dos do painel: lá conta a data do pagamento no portal da Câmara; aqui, o mês de
-              referência em que a Câmara declarou a despesa ao TCE-CE (SIM). É a mesma base usada para todas as 184 Câmaras.
+              referência em que a Câmara declarou a despesa ao TCE-CE (SIM). É a mesma base usada para todas as Câmaras da região.
             </p>
           </CardContent>
         </Card>
@@ -191,6 +192,7 @@ function Financas({ d, ano }: { d: CeMunicipio; ano: string }) {
       </div>
       <Mensal r={r} ano={ano} />
       <Empenhos d={d} ano={ano} />
+      <ComprasAtipicas ibge={d.municipio.ibge} />
     </>
   )
 }

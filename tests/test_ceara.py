@@ -265,6 +265,21 @@ def test_rodar_do_zero_descobre_orgao_e_coleta_em_paralelo(tmp_path):
     assert not [p for p in pedidos if "sim/1_0" in p and "municipios" not in p]
 
 
+def test_recorte_serra_da_ibiapaba(tmp_path):
+    """Só os 9 municípios da Região de Planejamento entram na coleta e no índice."""
+    assert len(ceara.REGIAO_IBGE) == 9 and "2313401" in ceara.REGIAO_IBGE
+    municipios = [
+        {"ibge": "2313401", "tce": "169", "nome": "Tianguá", "slug": "tiangua", "populacao": 87757, "populacao_ano": 2026, "populacao_serie": {}},
+        {"ibge": "2300101", "tce": "002", "nome": "Abaiara", "slug": "abaiara", "populacao": 10258, "populacao_ano": 2026, "populacao_serie": {}},
+    ]
+    (tmp_path / "municipios.json").write_text(json.dumps(municipios), encoding="utf-8")
+    indice = ceara.rodar(0, base=tmp_path, hoje=HOJE, so_indice=True)
+    assert [e["slug"] for e in indice["municipios"]] == ["tiangua"]
+    assert indice["regiao"]["nome"] == "Serra da Ibiapaba"
+    todos = ceara.rodar(0, base=tmp_path, hoje=HOJE, so_indice=True, regiao=None)
+    assert [e["slug"] for e in todos["municipios"]] == ["tiangua", "abaiara"] and todos["regiao"] is None
+
+
 def test_resposta_com_barra_invertida_solta_e_lida():
     """Resposta real do TCE (município 149, 2026) com "Secretaria de Educacao \\ FME": JSON inválido na origem."""
     conteudo = raw("149_orgaos_2026_barra_invalida.json")
@@ -289,3 +304,9 @@ def test_resposta_ilegivel_vira_falha_de_coleta():
 def test_correcao_de_barra_preserva_escapes_validos():
     texto = r'{"a":"x \\ y \ z","b":"\"q\" \n \u00e9"}'
     assert json.loads(ceara._corrigir_barras(texto)) == {"a": "x \\ y \\ z", "b": '"q" \n é'}
+
+
+def test_resposta_com_caractere_de_controle_no_texto_e_lida():
+    """Itens de nota fiscal de Croatá (2026) trazem tabulação e quebra de linha cruas dentro da descrição."""
+    conteudo = '{"rsp": {"_content": [{"descricao1_item": "CAFE\tEM PO\n250G"}]}}'.encode()
+    assert ceara._rows(conteudo) == [{"descricao1_item": "CAFE\tEM PO\n250G"}]

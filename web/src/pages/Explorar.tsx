@@ -9,6 +9,7 @@ import { Badge, Button, Input, NativeSelect, Tabs, TabsContent, TabsList, TabsTr
 import { LoadState, SectionHeader } from '@/components/common'
 import { DataTable } from '@/components/DataTable'
 import { CATEGORIAS } from '@/sections/MoneySection'
+import { ComprasAtipicas } from '@/components/ComprasAtipicas'
 
 const ETAPA: Record<string, string> = { empenho: 'Empenho', liquidacao: 'Liquidação', pagamento: 'Pagamento' }
 
@@ -22,12 +23,16 @@ export function ExplorarPage() {
         <TabsList>
           <TabsTrigger value="despesas">Despesas</TabsTrigger>
           <TabsTrigger value="contratos">Contratos</TabsTrigger>
+          <TabsTrigger value="precos">Compras fora do padrão</TabsTrigger>
         </TabsList>
         <TabsContent value="despesas" className="pt-4">
           <Despesas />
         </TabsContent>
         <TabsContent value="contratos" className="pt-4">
           <Contratos />
+        </TabsContent>
+        <TabsContent value="precos" className="pt-4">
+          <ComprasAtipicas ibge="2313401" />
         </TabsContent>
       </Tabs>
     </>
