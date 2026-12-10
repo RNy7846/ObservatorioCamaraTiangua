@@ -1,0 +1,120 @@
+name: Sincronizar dados e publicar
+
+on:
+  schedule:
+    - cron: "0 9 * * *" # 06:00 em Fortaleza (UTC-3)
+  push:
+    branches: [main]
+    paths:
+      - "etl/**"
+      - "web/**"
+  workflow_dispatch:
+    inputs:
+      only_connectivity_check:
+        description: "Apenas testar a conectividade com as fontes (não roda ETL nem deploy)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    outputs:
+      only_check: ${{ steps.mode.outputs.only_check }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Modo de execução
+        id: mode
+        run: echo "only_check=${{ github.event_name == 'workflow_dispatch' && inputs.only_connectivity_check == true }}" >> "$GITHUB_OUTPUT"
+
+      - name: Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: etl/requirements.txt
+
+      - name: Instalar dependências do ETL
+        run: pip install -r etl/requirements.txt
+
+      - name: Diagnóstico de conectividade (não aborta o pipeline)
+        run: python -m etl.check_connectivity
+
+      - name: Encerrar (somente diagnóstico)
+        if: steps.mode.outputs.only_check == 'true'
+        run: echo "only_connectivity_check=true — ETL, commit e deploy foram pulados. Veja a tabela acima."
+
+      - name: Executar ETL
+        if: steps.mode.outputs.only_check != 'true'
+        run: python -m etl.run
+
+      - name: Testes (pytest)
+        if: steps.mode.outputs.only_check != 'true'
+        run: python -m pytest -q
+
+      - name: Commit dos dados atualizados
+        if: steps.mode.outputs.only_check != 'true'
+        run: |
+          git config user.name "observatorio-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/public/data/ etl/cache/
+          if git diff --staged --quiet; then
+            echo "Sem mudanças nos dados."
+          else
+            git commit -m "dados: sincronização automática $(date -u +'%Y-%m-%d %H:%M UTC') [skip ci]"
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
+            git push
+          fi
+
+      - name: Node 20
+        if: steps.mode.outputs.only_check != 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Instalar dependências do front-end
+        if: steps.mode.outputs.only_check != 'true'
+        working-directory: web
+        run: npm ci
+
+      - name: Build
+        if: steps.mode.outputs.only_check != 'true'
+        working-directory: web
+        env:
+          VITE_BASE_PATH: "/${{ github.event.repository.name }}/"
+        run: npm run build
+
+      - name: Configurar GitHub Pages
+        if: steps.mode.outputs.only_check != 'true'
+        uses: actions/configure-pages@v5
+
+      - name: Enviar artefato do site
+        if: steps.mode.outputs.only_check != 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.only_check != 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publicar no GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

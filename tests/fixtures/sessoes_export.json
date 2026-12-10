@@ -1,0 +1,272 @@
+[
+ {
+  "Número": "9",
+  "Sessão legislativa": "10",
+  "Tipo": "2",
+  "Legislatura": "3",
+  "Data inicio": "2026-12-07",
+  "Hora inicio": "08:00",
+  "Situação": "Encerrada"
+ },
+ {
+  "Número": "8",
+  "Sessão legislativa": "10",
+  "Tipo": "2",
+  "Legislatura": "3",
+  "Data inicio": "2026-12-02",
+  "Hora inicio": "08:00",
+  "Situação": "Encerrada"
+ },
+ {
+  "Número": "18",
+  "Sessão legislativa": "10",
+  "Tipo": "1",
+  "Legislatura": "3",
+  "Data inicio": "2026-11-19",
+  "Hora inicio": "08:00",
+  "Situação": "Encerrada"
+ },
+ {
+  "Número": "7",
+  "Sessão legislativa": "10",
+  "Tipo": "2",
+  "Legislatura": "3",
+  "Data inicio": "2026-11-19",
+  "Hora inicio": "13:00",
+  "Situação": "Encerrada"
+ },
+ {
+  "Número": "17",
+  "Sessão legislativa": "10",
+  "Tipo": "1",
+  "Legislatura": "3",
+  "Data inicio": "2026-11-03",
+  "Hora inicio": "08:34",
+  "Situação": "Encerrada"
+ },
+ {
+  "Número": "16",
+  "Sessão legislativa": "10",
+  "Tipo": "1",
+  "Legislatura": "3",
+  "Data inicio": "2026-10-20",
+  "Hora inicio": "08:00",
+  "Situação": "Encerrada"
+ },
+ {
+  "Número": "6",
+  "Sessão legislativa": "10",
+  "Tipo": "2",
+  "Legislatura": "3",
+  "Data inicio": "2026-10-20",
+  "Hora inicio": "14:00",
+  "Situação": "Encerrada"
+ },
+ {
+  "Número": "15",
+  "Sessão legislativa": "10",
+  "Tipo": "1",
+  "Legislatura": "3",
+  "Data inicio": "2026-10-07",
+  "Hora inicio": "08:00",
+  "Situação": "Encerrada"
+ },
+ {
+  "Número": "14",
+  "Sessão legislativa": "10",
+  "Tipo": "1",
+  "Legislatura": "3",
+  "Data inicio": "2026-09-16",
+  "Hora inicio": "08:00",
+  "Situação": "Encerrada"
+ },
+ {
+  "Número": "13",
+  "Sessão legislativa": "10",
+  "Tipo": "1",
+  "Legislatura": "3",
+  "Data inicio": "2026-09-02",
+  "Hora inicio": "08:00",
+  "Situação": "Encerrada"
+ },
+ {
+  "Número": "12",
+  "Sessão legislativa": "10",
+  "Tipo": "1",
+  "Legislatura": "3",
+  "Data inicio": "2026-08-19",
+  "Hora inicio": "08:00",
+  "Situação": "Encerrada"
+ },
+ {
+  "Número": "5",
+  "Sessão legislativa": "10",
+  "Tipo": "2",
+  "Legislatura": "3",
+  "Data inicio": "2026-08-19",
+  "Hora inicio": "14:00",
+  "Situação": "Encerrada"
+ },
+ {
+  "Número": "11",
+  "Sessão legislativa": "10",
+  "Tipo": "1",
+  "Legislatura": "3",
+  "Data inicio": "2026-08-05",
+  "Hora inicio": "08:00",
+  "Situação": "Encerrada"
+ },
+ {
+  "Número": "10",
+  "Sessão legislativa": "10",
+  "Tipo": "1",
+  "Legislatura": "3",
+  "Data inicio": "2026-06-17",
+  "Hora inicio": "08:00",
+  "Situação": "Encerrada"
+ },
+ {
+  "Número": "9",
+  "Sessão legislativa": "10",
+  "Tipo": "1",
+  "Legislatura": "3",
+  "Data inicio": "2026-06-03",
+  "Hora inicio": "08:00",
+  "Situação": "Encerrada"
+ },
+ {
+  "Número": "8",
+  "Sessão legislativa": "10",
+  "Tipo": "1",
+  "Legislatura": "3",
+  "Data inicio": "2026-05-15",
+  "Hora inicio": "08:00",
+  "Situação": "Encerrada"
+ },
+ {
+  "Número": "4",
+  "Sessão legislativa": "10",
+  "Tipo": "2",
+  "Legislatura": "3",
+  "Data inicio": "2026-05-15",
+  "Hora inicio": "14:00",
+  "Situação": "Encerrada"
+ },
+ {
+  "Número": "3",
+  "Sessão legislativa": "10",
+  "Tipo": "2",
+  "Legislatura": "3",
+  "Data inicio": "2026-05-06",
+  "Hora inicio": "08:00",
+  "Situação": "Encerrada"
+ },
+ {
+  "Número": "7",
+  "Sessão legislativa": "10",
+  "Tipo": "1",
+  "Legislatura": "3",
+  "Data inicio": "2026-05-06",
+  "Hora inicio": "08:30",
+  "Situação": "Encerrada"
+ },
+ {
+  "Número": "2",
+  "Sessão legislativa": "10",
+  "Tipo": "2",
+  "Legislatura": "3",
+  "Data inicio": "2026-04-22",
+  "Hora inicio": "08:31",
+  "Situação": "Encerrada"
+ },
+ {
+  "Número": "6",
+  "Sessão legislativa": "10",
+  "Tipo": "1",
+  "Legislatura": "3",
+  "Data inicio": "2026-04-15",
+  "Hora inicio": "08:30",
+  "Situação": "Encerrada"
+ },
+ {
+  "Número": "5",
+  "Sessão legislativa": "10",
+  "Tipo": "1",
+  "Legislatura": "3",
+  "Data inicio": "2026-04-01",
+  "Hora inicio": "08:30",
+  "Situação": "Encerrada"
+ },
+ {
+  "Número": "4",
+  "Sessão legislativa": "10",
+  "Tipo": "1",
+  "Legislatura": "3",
+  "Data inicio": "2026-03-18",
+  "Hora inicio": "09:00",
+  "Situação": "Encerrada"
+ },
+ {
+  "Número": "3",
+  "Sessão legislativa": "10",
+  "Tipo": "1",
+  "Legislatura": "3",
+  "Data inicio": "2026-03-11",
+  "Hora inicio": "08:00",
+  "Situação": "Encerrada"
+ },
+ {
+  "Número": "2",
+  "Sessão legislativa": "10",
+  "Tipo": "1",
+  "Legislatura": "3",
+  "Data inicio": "2026-02-11",
+  "Hora inicio": "08:00",
+  "Situação": "Encerrada"
+ },
+ {
+  "Número": "1",
+  "Sessão legislativa": "10",
+  "Tipo": "2",
+  "Legislatura": "3",
+  "Data inicio": "2026-02-04",
+  "Hora inicio": "08:00",
+  "Situação": "Encerrada"
+ },
+ {
+  "Número": "1",
+  "Sessão legislativa": "10",
+  "Tipo": "1",
+  "Legislatura": "3",
+  "Data inicio": "2026-02-04",
+  "Hora inicio": "09:00",
+  "Situação": "Encerrada"
+ },
+ {
+  "Número": "8",
+  "Sessão legislativa": "9",
+  "Tipo": "2",
+  "Legislatura": "3",
+  "Data inicio": "2025-12-29",
+  "Hora inicio": "08:00",
+  "Situação": "Encerrada"
+ },
+ {
+  "Número": "7",
+  "Sessão legislativa": "9",
+  "Tipo": "2",
+  "Legislatura": "3",
+  "Data inicio": "2025-12-23",
+  "Hora inicio": "08:00",
+  "Situação": "Encerrada"
+ },
+ {
+  "Número": "6",
+  "Sessão legislativa": "9",
+  "Tipo": "2",
+  "Legislatura": "3",
+  "Data inicio": "2025-12-18",
+  "Hora inicio": "08:00",
+  "Situação": "Encerrada"
+ }
+]

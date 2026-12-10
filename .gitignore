@@ -1,0 +1,21 @@
+# Node / Vite
+node_modules/
+web/dist/
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# IMPORTANTE: web/public/data/ e etl/cache/ SÃO versionados (dados publicados e cache incremental do ETL)
+
+# Configuração local do Claude Code (caminhos da máquina)
+.claude/
+web/.claude/
