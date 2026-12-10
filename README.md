@@ -11,6 +11,11 @@ do documento oficial de origem.
 - `docs/data_sources.md` — endpoints reais, esquemas, limitações das fontes e regras de classificação.
 - `tests/` — testes do ETL com amostras reais em `tests/fixtures/`.
 
+**Ceará:** a página "Ceará: 184 Câmaras" compara a despesa de todas as Câmaras Municipais do estado (valor pago,
+custo por habitante, variação, categorias e maiores credores), com dados da API de dados abertos do TCE-CE coletados por
+`etl/ceara.py`. A carga completa (~12,7 mil consultas a uma API lenta) é feita aos poucos: cada execução diária do
+workflow coleta por até 200 minutos e continua de onde parou; enquanto isso o site mostra o progresso da carga.
+
 ## Publicar no GitHub Pages (uma vez)
 
 1. Envie este repositório ao GitHub, na branch `main`.
@@ -47,6 +52,17 @@ Opções úteis do ETL:
 - `python -m etl.run --only despesas contratos` roda só as fontes indicadas.
 - `OBS_MAX_ATAS=30` muda quantos PDFs de ata novos são baixados por execução (padrão: 10).
 
+### Coleta das 184 Câmaras do Ceará
+
+```bash
+python -m etl.ceara --minutos 60              # coleta incremental por até 60 min (3 consultas em paralelo)
+python -m etl.ceara --municipios 169 057      # só alguns municípios (código TCE ou IBGE)
+python -m etl.ceara --so-indice               # recalcula resumos e índice sem consultar a API
+```
+
+No GitHub Actions, a execução agendada coleta por 200 minutos; a manual aceita `ceara_minutos`; um push de código coleta
+só 15 minutos. Variáveis: `OBS_CE_MINUTOS`, `OBS_CE_PARALELO` (padrão 3) e `OBS_MIN_INTERVAL_TCE` (padrão 1 s, nunca menos).
+
 ## Publicar na Vercel (alternativa)
 
 Importe o repositório na Vercel e configure:
@@ -59,6 +75,19 @@ Importe o repositório na Vercel e configure:
 
 Não defina `VITE_BASE_PATH`, porque na Vercel o site fica na raiz. Os dados continuam sendo atualizados pelo GitHub
 Actions: cada commit de dados gera um novo deploy na Vercel.
+
+## Aplicativo instalável (PWA)
+
+O site também é um aplicativo: ao entrar, quem usa Chrome, Edge ou Samsung Internet (Android, Windows, macOS,
+Linux) vê o aviso **Instalar**; no iPhone/iPad o aviso explica o caminho do Safari (Compartilhar › Adicionar à
+Tela de Início). Fechado o aviso, ele volta só depois de 14 dias, e o botão **Instalar app** fica na barra do topo.
+
+- `web/public/manifest.webmanifest` e `web/public/icons/` — nome, cores e ícones do app.
+- `web/public/sw.js` — service worker: dados e página inicial sempre da rede quando há conexão; sem conexão,
+  abre com os últimos dados baixados. Só é registrado no build de produção (`npm run build` / `npm run preview`).
+- `web/src/lib/install.ts` e `web/src/components/InstallPrompt.tsx` — aviso e botão de instalação.
+
+A instalação exige HTTPS, o que GitHub Pages e Vercel já fornecem.
 
 ## Regras editoriais e de privacidade
 

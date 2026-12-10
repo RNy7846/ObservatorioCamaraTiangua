@@ -3,10 +3,13 @@ import { useEffect } from 'react'
 import { StatusBar } from '@/components/StatusBar'
 import { SupplierDrawer } from '@/components/SupplierDrawer'
 import { CouncilorDrawer } from '@/components/CouncilorDrawer'
+import { InstallBanner } from '@/components/InstallPrompt'
 import { PainelPage } from '@/pages/Painel'
 import { VereadoresPage } from '@/pages/Vereadores'
 import { PlenarioPage } from '@/pages/Plenario'
 import { ExplorarPage } from '@/pages/Explorar'
+import { CearaPage } from '@/pages/Ceara'
+import { CamaraCearaPage } from '@/pages/CamaraCeara'
 import { cn } from '@/lib/format'
 
 const NAV = [
@@ -14,6 +17,7 @@ const NAV = [
   { to: '/vereadores', label: 'Raio-X dos Vereadores' },
   { to: '/plenario', label: 'Plenário (Sessões e Votos)' },
   { to: '/explorar', label: 'Explorador de Dados' },
+  { to: '/ceara', label: 'Ceará: 184 Câmaras' },
 ]
 
 export default function App() {
@@ -58,6 +62,8 @@ export default function App() {
           <Route path="/vereadores" element={<VereadoresPage />} />
           <Route path="/plenario" element={<PlenarioPage />} />
           <Route path="/explorar" element={<ExplorarPage />} />
+          <Route path="/ceara" element={<CearaPage />} />
+          <Route path="/ceara/:slug" element={<CamaraCearaPage />} />
           <Route path="*" element={<PainelPage />} />
         </Routes>
       </main>
@@ -70,6 +76,7 @@ export default function App() {
       </footer>
       <SupplierDrawer />
       <CouncilorDrawer />
+      <InstallBanner />
     </div>
   )
 }

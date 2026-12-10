@@ -10,6 +10,7 @@ import json
 import logging
 import os
 import tempfile
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -66,7 +67,16 @@ def write_json_atomic(path: Path, data) -> None:
         # valida o que foi escrito antes de substituir
         with open(tmp, encoding="utf-8") as f:
             json.load(f)
-        os.replace(tmp, path)
+        # No Windows, substituir um arquivo que outro processo está lendo (servidor local, outro script) falha
+        # com PermissionError por um instante: tenta de novo antes de desistir.
+        for tentativa in range(10):
+            try:
+                os.replace(tmp, path)
+                break
+            except PermissionError:
+                if tentativa == 9:
+                    raise
+                time.sleep(0.2 * (tentativa + 1))
     except BaseException:
         if os.path.exists(tmp):
             os.remove(tmp)

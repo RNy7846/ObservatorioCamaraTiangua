@@ -6,13 +6,14 @@ import {
   TooltipComponent,
   LegendComponent,
   MarkPointComponent,
+  MarkLineComponent,
   AriaComponent,
 } from 'echarts/components'
 import { SVGRenderer } from 'echarts/renderers'
 import type { EChartsCoreOption } from 'echarts/core'
 import { useAppState, cssVar } from '@/lib/app-state'
 
-echarts.use([BarChart, LineChart, TreemapChart, GridComponent, TooltipComponent, LegendComponent, MarkPointComponent, AriaComponent, SVGRenderer])
+echarts.use([BarChart, LineChart, TreemapChart, GridComponent, TooltipComponent, LegendComponent, MarkPointComponent, MarkLineComponent, AriaComponent, SVGRenderer])
 
 export interface Tokens {
   ink: string

@@ -30,7 +30,10 @@ ELEMENTO_PARA_CATEGORIA: dict[str, str] = {
     "3.3.90.46": "Pessoal/Folha",  # auxílio-alimentação
     "3.3.90.49": "Pessoal/Folha",  # auxílio-transporte
     "3.3.90.08": "Pessoal/Folha",  # outros benefícios assistenciais do servidor
+    "3.3.90.34": "Pessoal/Folha",  # outras despesas de pessoal - contratos de terceirização (LRF art. 18 §1º)
     "3.3.90.14": "Diárias e Viagens",  # diárias - civil
+    "3.3.90.37": "Consultoria e Serviços",  # locação de mão de obra
+    "4.4.90.40": "Tecnologia e Comunicação",  # serviços de TIC - PJ (investimento)
     "3.3.90.33": "Diárias e Viagens",  # passagens e locomoção
     "3.3.90.35": "Consultoria e Serviços",  # serviços de consultoria
     "3.3.90.36": "Consultoria e Serviços",  # outros serviços de terceiros - PF

@@ -150,3 +150,55 @@ Colunas: `Número`, `Licitação` (id interno), `Nº do processo administrativo`
 
 Consultada na API oficial `servicodados.ibge.gov.br` (agregados 4709 e 6579, localidade 2313401):
 Censo 2022 = **81.506**; estimativas: 2024 = 86.137, 2025 = 86.968, 2026 = 87.757. Constantes em `etl/config.py`.
+
+## 10. As 184 Câmaras do Ceará (API do TCE-CE) — `etl/ceara.py`
+
+Descoberta feita em 10/12/2026 com requisições reais (amostras em `tests/fixtures/tce/`).
+
+- **Municípios:** `municipios.json` devolve os **184** municípios com `codigo_municipio` (código SIM) e `geoibgeId`.
+- **Órgão da Câmara:** `orgaos.json?codigo_municipio=…&exercicio_orcamento=AAAA00`. Em Tianguá (169), Fortaleza (057) e
+  Abaiara (002) a Câmara é o órgão `01`, mas o ETL não presume: procura o órgão cujo nome contém "CÂMARA" e só então
+  consulta as despesas.
+- **Balancete:** `balancete_despesa_orcamentaria.json?codigo_municipio&exercicio_orcamento&codigo_orgao&data_referencia=AAAAMM`.
+  Uma linha por unidade × elemento × fonte, com valores **no mês** e **acumulados até o mês** (empenhado, anulações,
+  liquidado, estornos, pago, estornos de pagamento), em texto com 4 casas. O acumulado permite calcular o total do ano
+  com um único balancete.
+- **Empenhos:** `notas_empenhos.json` (mesmos filtros + `data_referencia_empenho`) traz o credor
+  (`nome_negociante`, `numero_documento_negociante`, `codigo_tipo_negociante`), o elemento e o histórico.
+- **Pagamentos:** `notas_pagamentos.json` (`data_referencia`) traz cada nota ligada ao empenho
+  (`data_emissao_empenho` + `numero_empenho`), sem o credor: o credor vem da junção com o empenho.
+- **Conferência:** em set/2026, a soma do balancete e a soma das notas de pagamento coincidem ao centavo em Abaiara
+  (R$ 249.953,90), Tianguá (R$ 943.768,53) e Fortaleza (R$ 29.506.828,12).
+- **Latência:** de 2 a 18 s por resposta (picos de 46 s), com HTTP 500 ocasional que some na nova tentativa. A carga
+  completa (184 Câmaras × 2 exercícios × 3 métodos ≈ 12,7 mil consultas) não cabe numa execução do GitHub Actions, por
+  isso a coleta é uma fila incremental com orçamento de tempo (ver abaixo).
+- **LGPD:** a API devolve CPF completo de credores pessoa física, do ordenador da despesa (`cd_cpf_gestor`), do gestor
+  do contrato e do pagador, além de endereço e telefone do credor. O ETL guarda apenas nome do credor e documento
+  mascarado (`***.456.789-**`); CNPJ fica inteiro. Nas amostras de teste, CPFs foram trocados por números fictícios e
+  endereços/telefones removidos.
+- **Contratos:** `contratos.json` não informa o órgão contratante, então não dá para separar os da Câmara dos da
+  Prefeitura. Ficam fora desta etapa.
+- **Divergência com o portal de Tianguá:** em set/2026 o TCE registra R$ 943.768,53 pagos pela Câmara (mês de
+  referência do SIM); o portal da Câmara lista R$ 474.790,73 em pagamentos com data em setembro. São recortes diferentes
+  (referência contábil × data do pagamento); por isso a página de Tianguá e o comparativo estadual não são somados.
+
+### Fila de coleta
+
+1. Primeiro o que nunca foi consultado, depois o que precisa ser rechecado.
+2. Ordem: órgão → balancete → empenhos → pagamentos; exercício atual antes do anterior; mês mais recente primeiro;
+   rodízio entre municípios (todas as Câmaras recebem o mês X antes de qualquer uma receber o X-1).
+3. Rechecagem: mês recente (até 3 meses) com dados a cada 7 dias; mês recente ainda vazio a cada 3 dias (a Câmara pode
+   não ter enviado); meses antigos a cada 45 dias; órgão a cada 90 dias.
+4. Até 3 consultas simultâneas, com início de cada requisição espaçado em ≥ 1 s (limite de 1 req/s). Cada resposta é
+   gravada na hora no arquivo do município, então um cancelamento não perde o que foi baixado. Falha de rede nunca apaga
+   dado anterior; 8 falhas seguidas encerram a execução guardando o progresso.
+5. Arquivos: `web/public/data/ce/municipios.json` (lista + população IBGE), `ce/m/<ibge>.json` (estado da coleta, dados
+   por mês e resumo) e `ce/index.json` (resumo das 184 para o comparativo).
+
+### Comparação justa entre Câmaras
+
+As Câmaras enviam o SIM em ritmos diferentes. O comparativo usa um **mês de corte comum**: o último mês já enviado por
+ao menos 80% das Câmaras com dados no ano. O valor de cada uma é o **pago acumulado até o corte**, lido do balancete
+daquele mês; quem ainda não chegou ao corte fica fora do ranking. Custo por habitante usa a estimativa mais recente do
+IBGE (agregado 6579). As categorias seguem `etl/mappings.py`, só pelo elemento de despesa (o balancete não tem histórico
+para as regras de palavra-chave).

@@ -6,6 +6,7 @@ import { useAppState } from '@/lib/app-state'
 import { dateTimeBR } from '@/lib/format'
 import { Badge, Button, Dialog, DialogContent, DialogTrigger, NativeSelect, Popover, PopoverContent, PopoverTrigger } from '@/components/ui'
 import { Methodology } from '@/components/Methodology'
+import { InstallButton } from '@/components/InstallPrompt'
 
 const ROTULO_FONTE: Record<string, string> = {
   despesas: 'Despesas (empenho/liquidação/pagamento)',
@@ -100,6 +101,7 @@ export function StatusBar() {
               <Methodology meta={m} />
             </DialogContent>
           </Dialog>
+          <InstallButton />
           <Button variant="ghost" size="icon" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Usar tema claro' : 'Usar tema escuro'}>
             {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </Button>

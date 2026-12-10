@@ -1,0 +1,24 @@
+{"rsp": {
+            "_content": [
+                 {"codigo_municipio":"149","exercicio_orcamento":"202600","codigo_orgao":"01","codigo_tipo_unidade":"02","nome_orgao":"Camara Municipal de Reriutaba","cgc_orgao":"06602460000176"},
+ {"codigo_municipio":"149","exercicio_orcamento":"202600","codigo_orgao":"02","codigo_tipo_unidade":"03","nome_orgao":"Secretaria de Governo","cgc_orgao":"07598667000187"},
+ {"codigo_municipio":"149","exercicio_orcamento":"202600","codigo_orgao":"03","codigo_tipo_unidade":"03","nome_orgao":"Secretaria de Administracao e Financas","cgc_orgao":"07598667000187"},
+ {"codigo_municipio":"149","exercicio_orcamento":"202600","codigo_orgao":"05","codigo_tipo_unidade":"03","nome_orgao":"Secretaria de Educacao \ FME","cgc_orgao":"07598667000187"},
+ {"codigo_municipio":"149","exercicio_orcamento":"202600","codigo_orgao":"06","codigo_tipo_unidade":"03","nome_orgao":"Secretaria de Saude \ FMS","cgc_orgao":"07598667000187"},
+ {"codigo_municipio":"149","exercicio_orcamento":"202600","codigo_orgao":"07","codigo_tipo_unidade":"03","nome_orgao":"Secretaria de Assistencia Social","cgc_orgao":"07598667000187"},
+ {"codigo_municipio":"149","exercicio_orcamento":"202600","codigo_orgao":"13","codigo_tipo_unidade":"05","nome_orgao":"Autarquia Municipal de Meio Ambiente","cgc_orgao":"07598667000187"},
+ {"codigo_municipio":"149","exercicio_orcamento":"202600","codigo_orgao":"14","codigo_tipo_unidade":"01","nome_orgao":"Gabinete do Prefeito","cgc_orgao":"07598667000187"},
+ {"codigo_municipio":"149","exercicio_orcamento":"202600","codigo_orgao":"15","codigo_tipo_unidade":"03","nome_orgao":"Sec. de Planejamento, Gestao e Inovacao","cgc_orgao":"07598667000187"},
+ {"codigo_municipio":"149","exercicio_orcamento":"202600","codigo_orgao":"16","codigo_tipo_unidade":"03","nome_orgao":"Sec. Mun.das Mulheres e dos Dir. Humanos","cgc_orgao":"07598667000187"},
+ {"codigo_municipio":"149","exercicio_orcamento":"202600","codigo_orgao":"17","codigo_tipo_unidade":"03","nome_orgao":"Sec. de Conservacao.Trans.e Ser.Publicos","cgc_orgao":"07598667000187"},
+ {"codigo_municipio":"149","exercicio_orcamento":"202600","codigo_orgao":"18","codigo_tipo_unidade":"03","nome_orgao":"Sec. do Des. Econ. Rura e Agri. Familiar","cgc_orgao":"07598667000187"},
+ {"codigo_municipio":"149","exercicio_orcamento":"202600","codigo_orgao":"19","codigo_tipo_unidade":"03","nome_orgao":"Sec. de Infraestrutura e Urbanismo","cgc_orgao":"07598667000187"},
+ {"codigo_municipio":"149","exercicio_orcamento":"202600","codigo_orgao":"20","codigo_tipo_unidade":"03","nome_orgao":"Secretaria de Esportes","cgc_orgao":"07598667000187"},
+ {"codigo_municipio":"149","exercicio_orcamento":"202600","codigo_orgao":"21","codigo_tipo_unidade":"03","nome_orgao":"Sec. de Cultura, Juventude e Turismo","cgc_orgao":"07598667000187"},
+ {"codigo_municipio":"149","exercicio_orcamento":"202600","codigo_orgao":"22","codigo_tipo_unidade":"03","nome_orgao":"Secretaria do Meio Ambiente","cgc_orgao":"07598667000187"},
+ {"codigo_municipio":"149","exercicio_orcamento":"202600","codigo_orgao":"AA","codigo_tipo_unidade":"00","nome_orgao":"Prefeitura Municipal de Reriutaba","cgc_orgao":"07598667000187"}
+            ],
+            "stat": "[ ok ]"
+        }
+}
+

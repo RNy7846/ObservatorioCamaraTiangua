@@ -38,6 +38,9 @@ export function dateTimeBR(iso: string | null | undefined): string {
   }).format(d).replace(',', '')
 }
 
+/** Número com vírgula decimal, para CSV aberto no Excel em português. */
+export const decimalBR = (v: number) => v.toFixed(2).replace('.', ',')
+
 export const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
 
 export function normalize(s: string): string {

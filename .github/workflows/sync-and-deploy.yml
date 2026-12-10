@@ -14,6 +14,10 @@ on:
         description: "Apenas testar a conectividade com as fontes (não roda ETL nem deploy)"
         type: boolean
         default: false
+      ceara_minutos:
+        description: "Minutos de coleta das 184 Câmaras do Ceará nesta execução (API do TCE-CE)"
+        type: string
+        default: "200"
 
 permissions:
   contents: write
@@ -27,7 +31,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 330 # 6 h é o teto do GitHub; a coleta do Ceará para sozinha no orçamento abaixo
     outputs:
       only_check: ${{ steps.mode.outputs.only_check }}
     steps:
@@ -58,6 +62,17 @@ jobs:
       - name: Executar ETL
         if: steps.mode.outputs.only_check != 'true'
         run: python -m etl.run
+
+      # Coleta incremental das 184 Câmaras (TCE-CE). A carga completa leva alguns dias: cada execução continua de
+      # onde a anterior parou. Agendada: 200 min; manual: o valor informado; push de código: só 15 min.
+      # Nunca derruba o pipeline: falhas ficam registradas em web/public/data/ce/index.json.
+      - name: Coletar Câmaras do Ceará (TCE-CE)
+        if: steps.mode.outputs.only_check != 'true'
+        continue-on-error: true
+        timeout-minutes: 240
+        env:
+          CE_MINUTOS: ${{ github.event_name == 'schedule' && '200' || (github.event_name == 'workflow_dispatch' && inputs.ceara_minutos) || '15' }}
+        run: python -m etl.ceara --minutos "$CE_MINUTOS" --paralelo 3
 
       - name: Testes (pytest)
         if: steps.mode.outputs.only_check != 'true'

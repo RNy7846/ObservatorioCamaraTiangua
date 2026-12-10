@@ -23,6 +23,8 @@ USER_AGENT = (
 MIN_INTERVAL_S = float(os.environ.get("OBS_MIN_INTERVAL", "2.5"))
 TIMEOUT_S = float(os.environ.get("OBS_TIMEOUT", "90"))
 MAX_RETRIES = int(os.environ.get("OBS_MAX_RETRIES", "5"))
+# API do TCE-CE (coleta das 184 Câmaras): intervalo mínimo entre inícios de requisição. Nunca abaixo de 1 s.
+MIN_INTERVAL_TCE_S = float(os.environ.get("OBS_MIN_INTERVAL_TCE", "1.0"))
 
 # Janela de coleta
 MESES_HISTORICO = 24

@@ -5,6 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Observatório Legislativo de Tianguá (CE): gastos, leis, vereadores, presença e votações da Câmara Municipal, com dados oficiais atualizados automaticamente." />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23143b6b'/><path d='M8 22V12l8-4 8 4v10' stroke='white' stroke-width='2.5' fill='none'/><path d='M12 22v-6h8v6' stroke='white' stroke-width='2.5' fill='none'/></svg>" />
+    <!-- App instalável (PWA) -->
+    <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
+    <meta name="theme-color" content="#143b6b" />
+    <link rel="apple-touch-icon" href="%BASE_URL%icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Observatório" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <title>Observatório Legislativo de Tianguá</title>
     <script>
       try { var t = localStorage.getItem('obs-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); document.documentElement.dataset.theme = t } catch (e) { document.documentElement.dataset.theme = 'light' }

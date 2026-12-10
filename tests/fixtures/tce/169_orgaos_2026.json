@@ -1,0 +1,151 @@
+{
+ "rsp": {
+  "_content": [
+   {
+    "codigo_municipio": "169",
+    "exercicio_orcamento": "202600",
+    "codigo_orgao": "AA",
+    "codigo_tipo_unidade": "00",
+    "nome_orgao": "Prefeitura Municipal de Tiangua",
+    "cgc_orgao": "07735178000120"
+   },
+   {
+    "codigo_municipio": "169",
+    "exercicio_orcamento": "202600",
+    "codigo_orgao": "17",
+    "codigo_tipo_unidade": "03",
+    "nome_orgao": "Secretaria de Turismo",
+    "cgc_orgao": "07735178000120"
+   },
+   {
+    "codigo_municipio": "169",
+    "exercicio_orcamento": "202600",
+    "codigo_orgao": "16",
+    "codigo_tipo_unidade": "05",
+    "nome_orgao": "Autarquia de Seg., Transito e Transporte",
+    "cgc_orgao": "07735178000120"
+   },
+   {
+    "codigo_municipio": "169",
+    "exercicio_orcamento": "202600",
+    "codigo_orgao": "15",
+    "codigo_tipo_unidade": "03",
+    "nome_orgao": "Sec.de Ind. Com. Desenv. Econ.e Empreend",
+    "cgc_orgao": "07735178000120"
+   },
+   {
+    "codigo_municipio": "169",
+    "exercicio_orcamento": "202600",
+    "codigo_orgao": "14",
+    "codigo_tipo_unidade": "03",
+    "nome_orgao": "Secretaria de Urbanismo e Meio Ambiente",
+    "cgc_orgao": "07735178000120"
+   },
+   {
+    "codigo_municipio": "169",
+    "exercicio_orcamento": "202600",
+    "codigo_orgao": "13",
+    "codigo_tipo_unidade": "03",
+    "nome_orgao": "Controladoria Geral do Municipio",
+    "cgc_orgao": "07735178000120"
+   },
+   {
+    "codigo_municipio": "169",
+    "exercicio_orcamento": "202600",
+    "codigo_orgao": "12",
+    "codigo_tipo_unidade": "03",
+    "nome_orgao": "Secretaria de Cultura",
+    "cgc_orgao": "07735178000120"
+   },
+   {
+    "codigo_municipio": "169",
+    "exercicio_orcamento": "202600",
+    "codigo_orgao": "11",
+    "codigo_tipo_unidade": "03",
+    "nome_orgao": "Secretaria da Juventude, Esporte e Lazer",
+    "cgc_orgao": "07735178000120"
+   },
+   {
+    "codigo_municipio": "169",
+    "exercicio_orcamento": "202600",
+    "codigo_orgao": "10",
+    "codigo_tipo_unidade": "10",
+    "nome_orgao": "Procuradoria Geral do Municipio",
+    "cgc_orgao": "07735178000120"
+   },
+   {
+    "codigo_municipio": "169",
+    "exercicio_orcamento": "202600",
+    "codigo_orgao": "09",
+    "codigo_tipo_unidade": "03",
+    "nome_orgao": "Sec. de Agric. Pecuaria e Desenv. Sust.",
+    "cgc_orgao": "07735178000120"
+   },
+   {
+    "codigo_municipio": "169",
+    "exercicio_orcamento": "202600",
+    "codigo_orgao": "08",
+    "codigo_tipo_unidade": "03",
+    "nome_orgao": "Secretaria de Infraestrutura",
+    "cgc_orgao": "07735178000120"
+   },
+   {
+    "codigo_municipio": "169",
+    "exercicio_orcamento": "202600",
+    "codigo_orgao": "07",
+    "codigo_tipo_unidade": "03",
+    "nome_orgao": "Sec. do Trabalho e Assistencia Social",
+    "cgc_orgao": "07735178000120"
+   },
+   {
+    "codigo_municipio": "169",
+    "exercicio_orcamento": "202600",
+    "codigo_orgao": "06",
+    "codigo_tipo_unidade": "03",
+    "nome_orgao": "Secretaria de Saude",
+    "cgc_orgao": "12410840000101"
+   },
+   {
+    "codigo_municipio": "169",
+    "exercicio_orcamento": "202600",
+    "codigo_orgao": "05",
+    "codigo_tipo_unidade": "03",
+    "nome_orgao": "Secretaria de Educacao",
+    "cgc_orgao": "07735178000120"
+   },
+   {
+    "codigo_municipio": "169",
+    "exercicio_orcamento": "202600",
+    "codigo_orgao": "04",
+    "codigo_tipo_unidade": "03",
+    "nome_orgao": "Secretaria de Financas",
+    "cgc_orgao": "07735178000120"
+   },
+   {
+    "codigo_municipio": "169",
+    "exercicio_orcamento": "202600",
+    "codigo_orgao": "03",
+    "codigo_tipo_unidade": "03",
+    "nome_orgao": "Secretaria de Administracao",
+    "cgc_orgao": "07735178000120"
+   },
+   {
+    "codigo_municipio": "169",
+    "exercicio_orcamento": "202600",
+    "codigo_orgao": "02",
+    "codigo_tipo_unidade": "01",
+    "nome_orgao": "Gabinete do Prefeito",
+    "cgc_orgao": "07735178000120"
+   },
+   {
+    "codigo_municipio": "169",
+    "exercicio_orcamento": "202600",
+    "codigo_orgao": "01",
+    "codigo_tipo_unidade": "02",
+    "nome_orgao": "Camara Municipal de Tiangua",
+    "cgc_orgao": "06577530000183"
+   }
+  ],
+  "stat": "[ ok ]"
+ }
+}

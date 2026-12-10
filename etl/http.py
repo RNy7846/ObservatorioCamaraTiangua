@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import logging
 import random
+import threading
 import time
 from urllib.parse import urlparse
 
@@ -46,6 +47,7 @@ class PoliteClient:
         self._last: dict[str, float] = {}
         self._sleep = sleep
         self.requests_made = 0
+        self._lock = threading.Lock()
         self.client = httpx.Client(
             headers={
                 "User-Agent": config.USER_AGENT,
@@ -66,13 +68,16 @@ class PoliteClient:
         self.close()
 
     def _throttle(self, url: str) -> None:
+        # Com várias threads, o lock garante o intervalo mínimo entre INÍCIOS de requisição ao mesmo host
         host = urlparse(url).netloc
-        last = self._last.get(host)
-        if last is not None:
-            wait = self.min_interval - (time.monotonic() - last)
-            if wait > 0:
-                self._sleep(wait)
-        self._last[host] = time.monotonic()
+        with self._lock:
+            last = self._last.get(host)
+            if last is not None:
+                wait = self.min_interval - (time.monotonic() - last)
+                if wait > 0:
+                    self._sleep(wait)
+            self._last[host] = time.monotonic()
+            self.requests_made += 1
 
     def get(
         self,
@@ -87,7 +92,6 @@ class PoliteClient:
         for attempt in range(self.max_retries + 1):
             self._throttle(url)
             try:
-                self.requests_made += 1
                 resp = self.client.get(url, headers=headers, params=params)
             except (httpx.TimeoutException, httpx.TransportError) as exc:
                 last_exc = exc
